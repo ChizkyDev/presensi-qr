@@ -254,131 +254,56 @@
     @elseif($currentTab == 'export')
 
         <!-- ── TAB: EXPORT ── -->
+        @php
+            $exports = [
+                ['type' => 'monthly',         'title' => 'Monthly Attendance Summary', 'desc' => 'Per student breakdown for the current month', 'icon' => 'bi-file-earmark-text'],
+                ['type' => 'class',           'title' => 'Per-Class Breakdown Report', 'desc' => 'Aggregated metrics per class section',        'icon' => 'bi-graph-up-arrow'],
+                ['type' => 'risk',            'title' => 'Student Risk Report',        'desc' => 'Students below 75% attendance',              'icon' => 'bi-exclamation-octagon'],
+                ['type' => 'leave',           'title' => 'Leave Request Log',          'desc' => 'All leave requests with approval status',    'icon' => 'bi-journal-check'],
+                ['type' => 'subject',         'title' => 'Subject Attendance Report',  'desc' => 'Attendance by subject per teacher',          'icon' => 'bi-book'],
+                ['type' => 'monthly-summary', 'title' => 'Monthly Trend Summary',      'desc' => 'Attendance totals for the last 6 months',    'icon' => 'bi-calendar3'],
+            ];
+        @endphp
+
+        @if(session('error'))
+            <div class="alert alert-danger rounded-4 mb-4 shadow-sm">{{ session('error') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger rounded-4 mb-4 shadow-sm">
+                <ul class="mb-0 small">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="row g-4 mb-4">
-            
+            @foreach($exports as $ex)
             <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
+                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row flex-wrap align-items-center justify-content-between gap-3" style="padding: 1.8rem !important;">
                     <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-file-earmark-text fs-5"></i>
+                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px; background-color: #eff6ff;">
+                            <i class="bi {{ $ex['icon'] }} fs-5"></i>
                         </div>
                         <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Monthly Attendance Summary</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">Full breakdown per student and class</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">PDF</span>
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">{{ $ex['title'] }}</h6>
+                            <p class="text-muted mb-0" style="font-size: 0.8rem;">{{ $ex['desc'] }}</p>
                         </div>
                     </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'monthly']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
-                </div>
-            </div>
-
-            <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-graph-up-arrow fs-5"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Per-Class Breakdown Report</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">Aggregated metrics per class section</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
-                        </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('admin.reports.export.download', ['type' => $ex['type'], 'format' => 'pdf']) }}"
+                           class="btn btn-light rounded-pill px-3 py-2 fw-medium shadow-sm border d-flex align-items-center gap-2" style="color: #dc2626; font-size: 0.8rem;">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </a>
+                        <a href="{{ route('admin.reports.export.download', ['type' => $ex['type'], 'format' => 'xlsx']) }}"
+                           class="btn btn-primary rounded-pill px-3 py-2 text-white fw-medium shadow-sm border-0 d-flex align-items-center gap-2" style="background-color: #16a34a; font-size: 0.8rem;">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </a>
                     </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'class']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
                 </div>
             </div>
-
-            <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-exclamation-octagon fs-5"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Student Risk Report</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">Students below attendance threshold</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">PDF</span>
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'risk']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
-                </div>
-            </div>
-
-            <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-journal-check fs-5"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Leave Request Log</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">All leave requests with approval status</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'leave']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
-                </div>
-            </div>
-
-            <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-book fs-5"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Subject Attendance Report</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">Attendance by subject per teacher</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">PDF</span>
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'subject']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
-                </div>
-            </div>
-
-            <div class="col-xl-6">
-                <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100 d-flex flex-row align-items-center justify-content-between" style="padding: 1.8rem !important;">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="p-3 rounded-4 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: #eff6ff;">
-                            <i class="bi bi-download fs-5"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1rem;">Monthly Attendance Summary</h6>
-                            <p class="text-muted mb-2" style="font-size: 0.8rem;">Full breakdown per student and class</p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-light text-muted border px-2 py-1 rounded-2" style="font-size: 0.7rem;">XLSX</span>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.reports.export.download', ['type' => 'monthly-summary']) }}" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm d-flex align-items-center gap-2" style="background-color: #2563eb; font-size: 0.82rem;">
-                        <i class="bi bi-download"></i> Export
-                    </a>
-                </div>
-            </div>
-
+            @endforeach
         </div>
 
         <div class="card border-0 rounded-4 p-4 shadow-sm bg-white mb-5" style="padding: 2.2rem !important;">
@@ -390,8 +315,17 @@
             </div>
 
             <form action="{{ route('admin.reports.export.download') }}" method="GET" class="row g-3 align-items-end">
-                <input type="hidden" name="type" value="custom">
-                
+
+                <div class="col-md-3">
+                    <label class="form-label text-muted fw-medium" style="font-size: 0.80rem;">Report</label>
+                    <select name="type" class="form-select rounded-pill px-3 py-2 border-light bg-light text-dark" style="font-size: 0.85rem;">
+                        <option value="custom">Attendance Records</option>
+                        @foreach($exports as $ex)
+                            <option value="{{ $ex['type'] }}">{{ $ex['title'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="col-md-3">
                     <label class="form-label text-muted fw-medium" style="font-size: 0.80rem;">From</label>
                     <input type="date" name="from" class="form-control rounded-pill px-3 py-2 border-light bg-light text-dark" value="{{ now()->startOfMonth()->toDateString() }}" style="font-size: 0.85rem;">
@@ -413,6 +347,14 @@
                 </div>
 
                 <div class="col-md-3">
+                    <label class="form-label text-muted fw-medium" style="font-size: 0.80rem;">Format</label>
+                    <select name="format" class="form-select rounded-pill px-3 py-2 border-light bg-light text-dark" style="font-size: 0.85rem;">
+                        <option value="xlsx">Excel (.xlsx)</option>
+                        <option value="pdf">PDF</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 offset-md-6">
                     <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 text-white fw-medium shadow-sm w-100 d-flex align-items-center justify-content-center gap-2" style="background-color: #2563eb; font-size: 0.85rem; height: 38px;">
                         <i class="bi bi-download"></i> Generate Export
                     </button>
